@@ -82,7 +82,7 @@ const soruIkonu = (q: { metin: string; konu: string }) => KONU_IKON[q.konu] ?? b
       <!-- Yeni yönetmelikle gelen zorunluluklar: data/onDegerlendirme.ts BYY_ZORUNLULUKLAR -->
       <p class="analiz-etiket">{{ BYY_ZORUNLULUK_METIN.baslik }}</p>
       <p class="oneri-alt">{{ BYY_ZORUNLULUK_METIN.alt }}</p>
-      <ul class="oneriler"><li v-for="z in zorunluluklar" :key="z.kod"><strong v-if="z.baslik">{{ z.baslik }}:</strong> {{ z.metin }}<small>Dayanak: {{ z.dayanak }}</small></li></ul>
+      <ul class="oneriler"><li v-for="z in zorunluluklar" :key="z.kod"><strong v-if="z.baslik">{{ z.baslik }}:</strong> {{ z.metin }}<small>Dayanak: {{ z.dayanak }}<template v-if="z.sonTarih"> · Son tarih: {{ z.sonTarih }}</template></small></li></ul>
       <!-- Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026); metinler data/onDegerlendirme.ts BYY_ONERILER -->
       <template v-if="oneriler.length">
         <p class="analiz-etiket">{{ BYY_METIN.baslik }}</p>

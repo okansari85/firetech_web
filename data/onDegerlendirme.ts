@@ -724,16 +724,16 @@ export const BYY_ONERILER: { no: number; metin: string; dayanak: string; kosul: 
 export const VAR_KURULACAK_YOK: Secenek[] = [{ deger: 'var', etiket: 'Var' }, { deger: 'kurulacak', etiket: 'Kurulacak' }, { deger: 'yok', etiket: 'Yok' }]
 export const BYY_ZORUNLULUK_METIN = {
   baslik: 'Yeni Yönetmelikle Yapınıza Gelen Zorunluluklar',
-  alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026) · Yürürlük 1 Ocak 2028 · Uyum son tarihi 1 Ocak 2029',
+  alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026) · Yürürlük 1 Ocak 2028',
   yok: 'Yeni yönetmelik mevcut yapınıza ek tedbir getirmiyor.',
   yokDayanak: 'Md. 141/1'
 }
-export const BYY_ZORUNLULUKLAR: { kod: string; baslik: string; metin: string; dayanak: string; kosul: ByyKosul }[] = [
-  { kod: 'konut', kosul: 'konutYuksek', baslik: 'Algılama ve taşınabilir söndürücü', dayanak: 'Md. 141/3, Geçici Md. 4/1',
+export const BYY_ZORUNLULUKLAR: { kod: string; baslik: string; metin: string; dayanak: string; kosul: ByyKosul; sonTarih?: string }[] = [
+  { kod: 'konut', kosul: 'konutYuksek', sonTarih: '1 Ocak 2029', baslik: 'Algılama ve taşınabilir söndürücü', dayanak: 'Md. 141/3, Geçici Md. 4/1',
     metin: 'Yapı yüksekliği 30,50 m’den fazla olan konutlarda otomatik algılama ve uyarı sistemleri kurulur, sayısı ve yerleşimi ilgili standardına uygun taşınabilir söndürme cihazı bulundurulur.' },
-  { kod: 'sarj', kosul: 'sarj', baslik: 'Elektrikli araç şarj ünitesi', dayanak: 'Md. 141/4, Md. 60/3-6, Geçici Md. 4/1',
+  { kod: 'sarj', kosul: 'sarj', sonTarih: '1 Ocak 2029', baslik: 'Elektrikli araç şarj ünitesi', dayanak: 'Md. 141/4, Md. 60/3-6, Geçici Md. 4/1',
     metin: 'Şarj sistemlerinin kapalı otoparkların doğrudan dış ortama giriş-çıkışı olan katlarında kat kapasitesinin %20’sine kadar, diğer katlarında %10’una kadar tesis edilmesi esastır; kapalı veya katlı açık otoparklarda şarj sistemlerinin tesis edildiği alanlarda yangının diğer alanlara yayılmasını engelleyecek tedbir alınır ve acil elektrik kesme butonu bulundurulur. Araçların asansörle alındığı kapalı otoparklarda şarj sistemi kurulamaz, müstakil konutlar hariç ev tipi prizler üzerinden şarj bağlantısı yapılamaz; bu hükümlere uyulamaması durumunda mahalli itfaiye teşkilatının görüşüne göre işlem tesis edilir.' },
-  { kod: 'ges', kosul: 'ges', baslik: 'Güneş enerjisi paneli (GES)', dayanak: 'Md. 141/5, Geçici Md. 4/1',
+  { kod: 'ges', kosul: 'ges', sonTarih: '1 Ocak 2029', baslik: 'Güneş enerjisi paneli (GES)', dayanak: 'Md. 141/5, Geçici Md. 4/1',
     metin: 'Saçak kotu 6,50 m’den fazla olan yapılarda sistemlere ulaşım için temiz genişliği en az 80 cm olan merdiven yeterlidir. Panel sistemlerinde acil durum devre kesicileri kullanılır; acil durum devre kesme anahtarı yangından etkilenmeyecek ve kolayca müdahale edilebilecek yerlerde veya en az 30 dakika yangına dayanıklı kapalı bölümde bulunur. Yapıda panel sistemleri yerleşim planları ve ilgili standarda uygun uyarı levhaları bulunur.' },
   { kod: 'tehlikeli', kosul: 'tehlikeliMadde', baslik: 'Tehlikeli madde bulunan yapı', dayanak: 'Md. 141/2',
     metin: 'Tehlikeli maddelerin bulundurulacağı yapılarda eksikliklerin tespiti durumunda veya esaslı tadilat yapılması hâlinde bu Yönetmeliğe uyulur.' },

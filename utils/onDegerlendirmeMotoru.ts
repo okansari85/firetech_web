@@ -273,7 +273,9 @@ export function akis(d: Degerlendirme): Soru[] {
 
     // 4) Yeni Bina Yangın Yönetmeliği: şarj ünitesi ve GES (bütün sınıflarda, kullanım soruları bittikten sonra; periyodu etkilemez,
     // yalnız sonuçtaki zorunlulukları seçer). Site envanteri kayıtlarında sorulmaz (sonuç ekranı ayrı).
+    // Bu sorular eklenmeden önce kaydedilmiş değerlendirmelerde (eskiKayit) sorulmaz.
     const byySorulari = () => {
+      if (c.eskiKayit) return
       need({ id: 'byySarj', tip: 'secim', grup: 'diger', kisaAd: 'Araç şarj ünitesi', baslik: 'Yapınızda elektrikli araç şarj ünitesi var mı?', secenekler: VAR_KURULACAK_YOK })
       need({ id: 'byyGes', tip: 'secim', grup: 'diger', kisaAd: 'Güneş paneli', baslik: 'Yapınızda güneş enerjisi paneli (GES) var mı?', secenekler: VAR_KURULACAK_YOK })
     }

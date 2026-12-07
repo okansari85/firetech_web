@@ -60,6 +60,10 @@ test('Şarj ve GES soruları son iki soru, kullanım sorularından sonra', () =>
   assert.equal(mevcutSoru(d).id, 'byySarj'); assert.equal(mevcutSoru({ ...d, c: { ...d.c, byySarj: 'yok' } }).id, 'byyGes')
   assert.deepEqual(mevcutSoru(d).secenekler.map(o => o.deger), ['var', 'kurulacak', 'yok'])
 })
+test('Eski kayıt (eskiKayit) → şarj / GES sorulmaz, sonuca gider', () => {
+  const d = { esas: 'konut', c: { konutTuru: 'apartman', konutAltTuru: 'a1', yukseklik: 'lt_30_50', digerVar: 'hayir', eskiKayit: true } }
+  assert.equal(mevcutSoru(d), null)
+})
 test('Konut 30,50–51,50 → a (algılama + söndürücü)', () => assert.deepEqual(kodlar('konut', { konutTuru: 'apartman', konutAltTuru: 'a1', yukseklik: '30_50_51_50' }), ['konut']))
 test('Konut ≥51,50 → a', () => assert.deepEqual(kodlar('konut', { konutTuru: 'apartman', konutAltTuru: 'a1', yukseklik: 'ge_51_50' }), ['konut']))
 test('Konut <30,50, şarj yok, GES yok → hiçbiri (yalnız "ek tedbir getirmiyor")', () => {

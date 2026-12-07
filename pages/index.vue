@@ -33,7 +33,7 @@ const ogrenilenler = [
           <ul class="chips">
             <li><AppIcon name="clock" /> 2 dakika</li>
             <li><AppIcon name="check" /> Ücretsiz</li>
-            <li><AppIcon name="shield" /> BYKHY ve YGU EK-1 esaslı</li>
+            <li><AppIcon name="shield" /> Bina Yangın Yönetmeliği ve YGU EK-1 esaslı</li>
           </ul>
           <div class="actions">
             <NuxtLink to="/ucretsiz-kontrol/kullanim-sinifi" class="btn gold-btn">Ücretsiz Kontrol Et <AppIcon name="arrow" class="btn-ico" /></NuxtLink>

@@ -53,7 +53,7 @@ const devamEt = () => {
             <!-- Açıklama metni değişmez; ilk 3 satır görünür, "Devamını oku" ile kutu içinde açılır -->
             <span class="opt-text" :class="{ kisa: !acik[k.kod] }">{{ k.aciklama }}</span>
             <span class="devam" role="button" tabindex="0" @click.stop="acik[k.kod] = !acik[k.kod]" @keydown.enter.stop.prevent="acik[k.kod] = !acik[k.kod]">{{ acik[k.kod] ? 'Kısalt' : 'Devamını oku' }}</span>
-            <span class="opt-ref">Dayanak: BYKHY Madde {{ k.madde }}</span>
+            <span class="opt-ref">Dayanak: Bina Yangın Yönetmeliği Madde {{ k.madde }}</span>
             <span v-if="k.not" class="opt-not">{{ k.not }}</span>
           </span>
           </span>

@@ -43,7 +43,7 @@ const yeni = () => { od.sifirla(); navigateTo('/ucretsiz-kontrol/kullanim-sinifi
     <div class="wrap">
       <SectionTag num="03" label="Ön Değerlendirme" />
       <h1 class="title">Binanızı <span class="gold">Tanıyalım</span></h1>
-      <p v-if="d.esas" class="esas">Esas kullanım: <strong>{{ SINIFLAR[d.esas].ad }}</strong> <span class="madde">BYKHY Md. {{ SINIFLAR[d.esas].madde }}</span>
+      <p v-if="d.esas" class="esas">Esas kullanım: <strong>{{ SINIFLAR[d.esas].ad }}</strong> <span class="madde">Bina Yangın Yönetmeliği Md. {{ SINIFLAR[d.esas].madde }}</span>
         <NuxtLink to="/ucretsiz-kontrol/kullanim-sinifi" class="degistir">Değiştir</NuxtLink></p>
 
       <ol class="adimlar" aria-label="Adımlar">

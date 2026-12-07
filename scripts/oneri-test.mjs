@@ -6,7 +6,7 @@ import { createJiti } from 'jiti'
 
 const kok = fileURLToPath(new URL('..', import.meta.url))
 const jiti = createJiti(import.meta.url, { alias: { '~': kok }, fsCache: false })
-const { hesapla, mevcutSoru, byyOnerileri } = await jiti.import('~/utils/onDegerlendirmeMotoru.ts')
+const { hesapla, mevcutSoru, byyOnerileri, toplanmaKisi } = await jiti.import('~/utils/onDegerlendirmeMotoru.ts')
 
 let gecen = 0, toplam = 0
 const test = (ad, f) => { toplam++; try { f(); gecen++; console.log(`PASS ${ad}`) } catch (e) { console.log(`FAIL ${ad}: ${e.message}`) } }
@@ -47,6 +47,12 @@ test('Karma: konut + iki büro + konaklama → aynı öneri bir kez', () => {
     diger_3: 'konaklama', d3_konaklamaTuru: 'otel', iliski3_konaklama: 'ayni', digerDaha_3: 'hayir', alan: 'gt_1000', oda: 'gt_25' })
   assert.equal(new Set(n).size, n.length, `tekrar: ${n}`)
   for (const x of [12, 13, 15, 16, 17, 22, 23]) assert.ok(n.includes(x), `#${x}`)
+})
+
+test('EK-5: terminal 1,5 m²/kişi; müze ve spor net alan', () => {
+  assert.equal(toplanmaKisi({ toplanmaTuru: 'gar', toplanmaAlani: 75 }).kisi, 50)
+  assert.match(toplanmaKisi({ toplanmaTuru: 'muze', toplanmaAlani: 250 }).aciklama, /250 m² net ÷ 5/)
+  assert.match(toplanmaKisi({ toplanmaTuru: 'spor', toplanmaAlani: 150 }).aciklama, /150 m² net ÷ 3/)
 })
 
 console.log(`${gecen}/${toplam} geçti`)

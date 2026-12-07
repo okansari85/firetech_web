@@ -6,7 +6,7 @@ import {
   KURUMSAL_TURU, TICARET_TURU, YERLESIM, TOPLANMA_TURU, END_TURU, turGrubu, EK1, DEPO_TURU, DEPO_OTOPARK, DEPO_ARAC, DEPO_ARAC_NITELIK,
   DEPO_TANK, DEPO_TANK_M17, DEPO_TEHLIKE, DEPO_ALAN_BANT, DEPO_MIKTAR, DEPO_MALZEME, DEPO_TEHLIKELI_MALZEME, DEPO_DENEY, DEPO_METIN, YH_FAALIYET, YH_MOD, YH_EKRAN, YH_MADDE, YH_TESIS, YH_ISLEM, YH_ILISKI, DIGER_KULLANIM_KARTLARI, ILISKI, YARDIMCI_OLABILIR, ILISKI_METNI, KARMA_YOK,
   DIGER_VAR_METNI, ODA_BELIRSIZ, PROJEDEN, METIN, ALAN_TANIM, KULLANIM_KISA_AD, SINIF_KISA_AD, ANALIZ_BASLIKLARI, BIRLIKTE_BASLIKLARI, ANALIZ_BASLIK_SINIRI,
-  KONUT_ALT_TURU, SITE_KULLANICI, SITE_TURU, DIGER_YAZ, BURO_TURU, BYY_ONERILER, type ByyKosul, type SinifKod, type Secenek
+  KONUT_ALT_TURU, SITE_KULLANICI, SITE_TURU, DIGER_YAZ, BURO_TURU, BYY_ONERILER, BYY_ZORUNLULUKLAR, VAR_KURULACAK_YOK, type ByyKosul, type SinifKod, type Secenek
 } from '~/data/onDegerlendirme'
 import { sec, HAVUZ_ESLEME as HE, type SecimSonucu } from '~/utils/soruSecimi'
 
@@ -271,8 +271,14 @@ export function akis(d: Degerlendirme): Soru[] {
     // 2) Esas kullanıma ait yapı bilgileri
     yapiSorulari(e === 'toplanma' && !toplanmaSayilir('') ? [] : [e])
 
+    // 4) Yeni Bina Yangın Yönetmeliği: şarj ünitesi ve GES (bütün sınıflarda, kullanım soruları bittikten sonra; periyodu etkilemez,
+    // yalnız sonuçtaki zorunlulukları seçer). Site envanteri kayıtlarında sorulmaz (sonuç ekranı ayrı).
+    const byySorulari = () => {
+      need({ id: 'byySarj', tip: 'secim', grup: 'diger', kisaAd: 'Araç şarj ünitesi', baslik: 'Yapınızda elektrikli araç şarj ünitesi var mı?', secenekler: VAR_KURULACAK_YOK })
+      need({ id: 'byyGes', tip: 'secim', grup: 'diger', kisaAd: 'Güneş paneli', baslik: 'Yapınızda güneş enerjisi paneli (GES) var mı?', secenekler: VAR_KURULACAK_YOK })
+    }
     // 3) Diğer kullanımlar (karma kullanım hesaplanmayan ana kullanımlarda ve site envanteri kayıtlarında bu adım yok)
-    if (KARMA_YOK.includes(e) || d.kayit) return L
+    if (KARMA_YOK.includes(e) || d.kayit) { if (!d.kayit) byySorulari(); return L }
     need({ id: 'digerVar', tip: 'secim', grup: 'diger', kisaAd: 'Başka kullanım', baslik: DIGER_VAR_METNI[e].soru,
       secenekler: [{ deger: 'hayir', etiket: DIGER_VAR_METNI[e].hayir }, { deger: 'evet', etiket: 'Evet, başka kullanım da var' }] })
     if (c.digerVar === 'evet') {
@@ -324,6 +330,7 @@ export function akis(d: Degerlendirme): Soru[] {
       const ayni = digerler.filter(({ s, i }) => iliskiCevabi(e, s, c, i) === 'ayni' && (s !== 'toplanma' || toplanmaSayilir(digerOnek(i)))).map(({ s }) => s)
       yapiSorulari([...new Set(ayni)])
     }
+    byySorulari()
   } catch (err) {
     if (err !== DUR) throw err
   }
@@ -616,12 +623,21 @@ const BYY_KOSUL: Record<ByyKosul, KosulFn> = {
   tehlikeliMadde: k => k.sinif === 'yuksek',
   lpgIstasyonu: (k, c, p) => k.sinif === 'yuksek' && yhTesis(c, p, 'lpg_tesis'),
   akaryakitIstasyonu: (k, c, p) => k.sinif === 'yuksek' && yhTesis(c, p, 'akaryakit_istasyon'),
-  herYapi: () => true
+  herYapi: () => true,
+  // Yeni yönetmelik zorunlulukları: şarj / GES yapı cevabı (ön eksiz); ceza infaz türleri (tutukevi, cezaevi, ıslahevi) Md. 2/3-ç;
+  // endüstri türü "Enerji Üretim Tesisi" (e16) ve "Rafineri" (e17) Md. 2/3-b.
+  sarj: (_, c) => ['var', 'kurulacak'].includes(c.byySarj),
+  ges: (_, c) => ['var', 'kurulacak'].includes(c.byyGes),
+  cezaInfaz: (k, c, p) => k.sinif === 'kurumsal' && kurumsalGrup(c, p) === 'ceza',
+  enerjiTesisi: (k, c, p) => k.sinif === 'endustri' && ['e16', 'e17'].includes(c[`${p}endTuru`])
 }
-export function byyOnerileri(c: Cevaplar, kullanimlar: KullanimSonucu[]) {
+const byySec = <T extends { kosul: ByyKosul }>(liste: T[], c: Cevaplar, kullanimlar: KullanimSonucu[]) => {
   const yapida = kullanimlar.filter(k => k.sinif && (k.iliski === 'esas' || k.iliski === 'ayni' || k.iliski === 'yardimci'))
-  return BYY_ONERILER.filter(o => yapida.some(k => BYY_KOSUL[o.kosul](k, c, k.iliski === 'esas' ? '' : k.onek ?? 'd_')))
+  return liste.filter(o => yapida.some(k => BYY_KOSUL[o.kosul](k, c, k.iliski === 'esas' ? '' : k.onek ?? 'd_')))
 }
+export const byyOnerileri = (c: Cevaplar, kullanimlar: KullanimSonucu[]) => byySec(BYY_ONERILER, c, kullanimlar)
+// Boşsa sonuçta "ek tedbir getirmiyor" satırı (BYY_ZORUNLULUK_METIN.yok)
+export const byyZorunluluklari = (c: Cevaplar, kullanimlar: KullanimSonucu[]) => byySec(BYY_ZORUNLULUKLAR, c, kullanimlar)
 
 // ── Yapıya özel yönlendirme soruları (müşterinin soru havuzu v6 ve v7 çoklu seçim kuralı; utils/soruSecimi.ts) ─────
 // Esas kullanım + aynı yapıda birlikte bulunan kullanımlar (bağımsız veya yardımcı; ayrı yapılar hariç) → paket kimlikleri.

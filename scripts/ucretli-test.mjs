@@ -105,6 +105,7 @@ pass('Yüksek tehlikeli: her tesis ana kayıt, madde ve işlemler aynı tesisin 
 
 // ── 3) Ücretsiz motordan gerçekçi, tamamlanmış değerlendirmeler ──────────────
 const gercek = (ad, d, kontrol) => pass('Ücretsiz akış: ' + ad, () => {
+  d = { ...d, c: { ...d.c, byySarj: 'yok', byyGes: 'yok' } } // yeni yönetmelik soruları (periyodu etkilemez)
   assert.equal(mevcutSoru(d), null, 'değerlendirme tamamlanmış olmalı (cevapsız soru kalmamalı)')
   const sonuc = hesapla(d)
   const g = ucretliGirdi(d, sonuc)

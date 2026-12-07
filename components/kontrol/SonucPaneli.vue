@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Sonuç (YGU Rehberi "BinaSonuc" düzeni, FireTech dili): bina periyodu, belirleyen bilgi, kullanım tablosu,
 // nasıl karar verildi, detaylı analiz ön izlemesi ve uyarı. Metinler data/onDegerlendirme.ts'de.
-import { METIN, SINIFLAR, DEPO_METIN, BYY_METIN } from '~/data/onDegerlendirme'
-import { byyOnerileri, type Sonuc, type KullanimSonucu, type Cevaplar } from '~/utils/onDegerlendirmeMotoru'
+import { METIN, SINIFLAR, DEPO_METIN, BYY_METIN, BYY_ZORUNLULUK_METIN } from '~/data/onDegerlendirme'
+import { byyOnerileri, byyZorunluluklari, type Sonuc, type KullanimSonucu, type Cevaplar } from '~/utils/onDegerlendirmeMotoru'
 
 const props = defineProps<{ sonuc: Sonuc; c: Cevaplar }>()
 const emit = defineEmits<{ duzenle: []; duzenleSoru: [id: string]; yeni: [] }>()
@@ -27,6 +27,11 @@ const duzenleDugmeleri = computed(() => {
 })
 // Mevcut yapı önerileri (yeni Bina Yangın Yönetmeliği); kayıtlı sonuca girmez, cevaplardan hesaplanır
 const oneriler = computed(() => byyOnerileri(props.c, props.sonuc.kullanimlar))
+// Yeni yönetmelikle gelen zorunluluklar; hiçbiri uymazsa tek satır "ek tedbir getirmiyor" (Md. 141/1)
+const zorunluluklar = computed(() => {
+  const l = byyZorunluluklari(props.c, props.sonuc.kullanimlar)
+  return l.length ? l : [{ kod: 'yok', baslik: '', metin: BYY_ZORUNLULUK_METIN.yok, dayanak: BYY_ZORUNLULUK_METIN.yokDayanak }]
+})
 const blok = computed(() => (props.c.blokAdi ? `Değerlendirilen yapı: ${props.c.blokAdi}` : ''))
 // Soru ikonu: soru havuzundaki konu grubuna göre; pakete özgü konularda metne göre (utils/baslikIkonu.ts)
 const KONU_IKON: Record<string, string> = {
@@ -74,6 +79,10 @@ const soruIkonu = (q: { metin: string; konu: string }) => KONU_IKON[q.konu] ?? b
       <!-- Yapıya özel yönlendirme soruları (soru havuzu; cevap beklenmez). Seçilemezse eski analiz başlıkları. -->
       <ul v-if="sonuc.sorular?.length" class="basliklar sorular"><li v-for="q in sonuc.sorular" :key="q.id"><span class="b-ikon"><AppIcon :name="soruIkonu(q)" /></span>{{ q.metin }}</li></ul>
       <ul v-else class="basliklar"><li v-for="b in sonuc.basliklar" :key="b"><span class="b-ikon"><AppIcon :name="baslikIkonu(b)" /></span>{{ b }}</li></ul>
+      <!-- Yeni yönetmelikle gelen zorunluluklar: data/onDegerlendirme.ts BYY_ZORUNLULUKLAR -->
+      <p class="analiz-etiket">{{ BYY_ZORUNLULUK_METIN.baslik }}</p>
+      <p class="oneri-alt">{{ BYY_ZORUNLULUK_METIN.alt }}</p>
+      <ul class="oneriler"><li v-for="z in zorunluluklar" :key="z.kod"><strong v-if="z.baslik">{{ z.baslik }}:</strong> {{ z.metin }}<small>Dayanak: {{ z.dayanak }}</small></li></ul>
       <!-- Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026); metinler data/onDegerlendirme.ts BYY_ONERILER -->
       <template v-if="oneriler.length">
         <p class="analiz-etiket">{{ BYY_METIN.baslik }}</p>

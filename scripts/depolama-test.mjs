@@ -14,7 +14,7 @@ const M = V.DEPO_METIN
 
 let gecen = 0, toplam = 0
 const test = (ad, f) => { toplam++; try { f(); gecen++; console.log(`PASS ${ad}`) } catch (e) { console.log(`FAIL ${ad}: ${e.message}`) } }
-const esas = c => ({ esas: 'depolama', c: { digerVar: 'hayir', ...c } })
+const esas = c => ({ esas: 'depolama', c: { digerVar: 'hayir', byySarj: 'yok', byyGes: 'yok', ...c } })
 const dep = d => hesapla(d).kullanimlar.find(k => k.sinif === 'depolama')
 const sure = (c, yil, belirleyici, tahmini) => () => {
   const d = esas(c)
@@ -109,7 +109,7 @@ test('Malzeme listeleri: tanımlı her kimlik var, tehlikeli sıvı / gaz yok', 
 })
 
 // ── Diğer kullanım olarak depo ────────────────────────────────────────────────
-const buro = (c) => ({ esas: 'buro', c: { buroTuru: V.BURO_TURU[0].deger, alan: 'le_1000', digerVar: 'evet', diger_1: 'depolama', iliski_depolama: 'ayni', digerDaha_1: 'hayir', ...c } })
+const buro = (c) => ({ esas: 'buro', c: { buroTuru: V.BURO_TURU[0].deger, alan: 'le_1000', digerVar: 'evet', diger_1: 'depolama', iliski_depolama: 'ayni', digerDaha_1: 'hayir', byySarj: 'yok', byyGes: 'yok', ...c } })
 test('Diğer kullanım: 50 m² sorusu yok, ilişki sorusu var', () => {
   const ids = akis(buro({ d_depoTuru: 'depo', d_depoTehlike: 'orta' })).map(q => q.id)
   assert.ok(ids.includes('iliski_depolama')); assert.ok(!ids.some(id => id.includes('depoAlani')))
@@ -124,7 +124,7 @@ test('Diğer kullanım: servis / tamirhane → bu kullanım Ticaret\'e çevrilir
   assert.equal(q.id, 'd_yonlendirDepo'); assert.deepEqual([q.eylemler[0].tip, q.eylemler[0].sinif, q.eylemler[0].sira], ['diger', 'ticaret', 1])
 })
 test('Diğer kullanım: ayrı yapıdaki depo süreye katılmaz', () => {
-  const d = { esas: 'kurumsal', c: { kurumsalTuru: 'okul', yerlesim: 'yerleske', blokAdi: '', alan: 'le_1000', digerVar: 'evet', diger_1: 'depolama', d_depoTuru: 'depo', iliski_depolama: 'ayri', digerDaha_1: 'hayir' } }
+  const d = { esas: 'kurumsal', c: { kurumsalTuru: 'okul', yerlesim: 'yerleske', blokAdi: '', alan: 'le_1000', digerVar: 'evet', diger_1: 'depolama', d_depoTuru: 'depo', iliski_depolama: 'ayri', digerDaha_1: 'hayir', byySarj: 'yok', byyGes: 'yok' } }
   assert.equal(mevcutSoru(d), null); assert.equal(hesapla(d).nihai, 5); assert.equal(dep(d).durum, 'ayri_yapi')
 })
 

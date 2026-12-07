@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Sonuç (YGU Rehberi "BinaSonuc" düzeni, FireTech dili): bina periyodu, belirleyen bilgi, kullanım tablosu,
 // nasıl karar verildi, detaylı analiz ön izlemesi ve uyarı. Metinler data/onDegerlendirme.ts'de.
-import { METIN, SINIFLAR, DEPO_METIN } from '~/data/onDegerlendirme'
-import type { Sonuc, KullanimSonucu, Cevaplar } from '~/utils/onDegerlendirmeMotoru'
+import { METIN, SINIFLAR, DEPO_METIN, BYY_METIN } from '~/data/onDegerlendirme'
+import { byyOnerileri, type Sonuc, type KullanimSonucu, type Cevaplar } from '~/utils/onDegerlendirmeMotoru'
 
 const props = defineProps<{ sonuc: Sonuc; c: Cevaplar }>()
 const emit = defineEmits<{ duzenle: []; duzenleSoru: [id: string]; yeni: [] }>()
@@ -25,6 +25,8 @@ const duzenleDugmeleri = computed(() => {
   const ids = [...new Set(belirsizler.value.map(k => k.soru).filter((x): x is string => !!x))]
   return ids.map(id => ({ id, etiket: DUZENLE_ETIKETI.find(([r]) => r.test(id))?.[1] ?? 'Bilgiyi Düzenle' }))
 })
+// Mevcut yapı önerileri (yeni Bina Yangın Yönetmeliği); kayıtlı sonuca girmez, cevaplardan hesaplanır
+const oneriler = computed(() => byyOnerileri(props.c, props.sonuc.kullanimlar))
 const blok = computed(() => (props.c.blokAdi ? `Değerlendirilen yapı: ${props.c.blokAdi}` : ''))
 // Soru ikonu: soru havuzundaki konu grubuna göre; pakete özgü konularda metne göre (utils/baslikIkonu.ts)
 const KONU_IKON: Record<string, string> = {
@@ -72,6 +74,12 @@ const soruIkonu = (q: { metin: string; konu: string }) => KONU_IKON[q.konu] ?? b
       <!-- Yapıya özel yönlendirme soruları (soru havuzu; cevap beklenmez). Seçilemezse eski analiz başlıkları. -->
       <ul v-if="sonuc.sorular?.length" class="basliklar sorular"><li v-for="q in sonuc.sorular" :key="q.id"><span class="b-ikon"><AppIcon :name="soruIkonu(q)" /></span>{{ q.metin }}</li></ul>
       <ul v-else class="basliklar"><li v-for="b in sonuc.basliklar" :key="b"><span class="b-ikon"><AppIcon :name="baslikIkonu(b)" /></span>{{ b }}</li></ul>
+      <!-- Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026); metinler data/onDegerlendirme.ts BYY_ONERILER -->
+      <template v-if="oneriler.length">
+        <p class="analiz-etiket">{{ BYY_METIN.baslik }}</p>
+        <p class="oneri-alt">{{ BYY_METIN.alt }}</p>
+        <ul class="oneriler"><li v-for="o in oneriler" :key="o.no">{{ o.metin }}<small>Dayanak: {{ o.dayanak }}</small></li></ul>
+      </template>
       <!-- Analize çağrı metni: aynı yerde, vurgulu kutuda (kullanıcı 18 Ekim 2026) -->
       <div class="deger-kutu">
         <p class="deger-soru">{{ METIN.degerSoru }}</p>
@@ -156,6 +164,9 @@ td:first-child { font-family: var(--font-head); font-weight: 700; color: var(--n
 .basliklar li:hover { border-color: var(--gold); box-shadow: 0 4px 14px -8px rgba(156, 112, 32, .45); }
 /* Sorular başlıklardan uzun: metin gövde yazısıyla, biraz küçük */
 .basliklar.sorular li { align-items: flex-start; font-family: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.45; }
+.oneri-alt { margin: 4px 0 10px; font-size: 14px; color: var(--muted); }
+.oneriler { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.oneriler small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
 .b-ikon {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px;
   /* Lacivert zeminde daha belirgin olsun diye markanın altınından açık ton */

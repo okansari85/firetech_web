@@ -676,3 +676,47 @@ export const METIN = {
   cta: 'Detaylı Yangın Güvenliği Analizini Başlat',
   uyari: 'Bu sonuç resmî bir yangın güvenlik raporu veya periyodik kontrol raporu değildir. Kullanıcı tarafından verilen bilgiler doğrultusunda oluşturulan ön değerlendirme sonucudur.'
 }
+
+// ── Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026, sayı 33443; yürürlük 1/1/2028) ─────────────
+// Cümleler yönetmelik metnine sadık (kaynak: FARK_RAPORU.md bölüm B, BYY_CIKARIM.md). no: fark raporundaki B numarası.
+// kosul: utils/onDegerlendirmeMotoru.ts BYY_KOSUL. Ekrandaki sıra bu dizinin sırasıdır: sınıfa / yapıya özel, "varsa", her yapı.
+export type ByyKosul = 'konutYuksek' | 'konutSite' | 'konutDisi' | 'konaklama' | 'saglik' | 'egitim' | 'yatakliSaglik' | 'okulUniversite' |
+  'konaklamaOda' | 'konut51' | 'yuksekYapi' | 'tehlikeliMadde' | 'lpgIstasyonu' | 'akaryakitIstasyonu' | 'herYapi'
+const TATBIKAT_GOZETIM = 'yangın tatbikatı, mahalli itfaiye teşkilatı veya mahalli itfaiye teşkilatının gerekli gördüğü durumda yangın güvenlik uzmanı gözetiminde yapılır.'
+const TAHLIYE_PLANI = 'kullanıcılar tarafından kolayca görülebilecek şekilde, mevcut konumu açıkça gösteren kat tahliye planı bulundurulur.'
+const ACIL_EKIPLER = 'söndürme, kurtarma, koruma ve ilk yardım ekipleri oluşturulur.'
+export const BYY_METIN = {
+  baslik: 'Mevcut Yapınız İçin Öneriler',
+  alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026) · 1 Ocak 2028’de yürürlüğe girer'
+}
+export const BYY_ONERILER: { no: number; metin: string; dayanak: string; kosul: ByyKosul }[] = [
+  // Sınıfa / yapıya özel
+  { no: 12, kosul: 'konutYuksek', dayanak: 'Md. 141/3, Geçici Md. 4/1', metin: 'Yapı yüksekliği 30,50 m’den fazla olan konutlarda otomatik algılama ve uyarı sistemleri kurulur, sayısı ve yerleşimi ilgili standardına uygun taşınabilir söndürme cihazı bulundurulur. Mevcut yapılar bu tedbirleri Yönetmeliğin yürürlük tarihinden itibaren 1 yıl içinde, yani 1 Ocak 2029’a kadar alır.' },
+  { no: 13, kosul: 'konutYuksek', dayanak: 'Md. 128/1', metin: `Yapı yüksekliği 30,50 m’den fazla olan konut binalarında ${ACIL_EKIPLER}` },
+  { no: 14, kosul: 'konutSite', dayanak: 'Md. 128/1', metin: `Sitede 200’den fazla kişi barınıyorsa ${ACIL_EKIPLER}` },
+  { no: 15, kosul: 'konutDisi', dayanak: 'Md. 128/1', metin: `Yapıda 50 kişiden fazla insan bulunuyorsa ${ACIL_EKIPLER}` },
+  { no: 16, kosul: 'konutDisi', dayanak: 'Md. 5/11', metin: `Konut harici yapıların katlarında, ${TAHLIYE_PLANI}` },
+  { no: 17, kosul: 'konaklama', dayanak: 'Md. 5/11', metin: `Konaklama amaçlı binaların yatak odalarında, ${TAHLIYE_PLANI}` },
+  { no: 18, kosul: 'saglik', dayanak: 'Md. 5/11', metin: `Sağlık yapılarının yatak odalarında, ${TAHLIYE_PLANI}` },
+  { no: 19, kosul: 'egitim', dayanak: 'Md. 5/11', metin: `Eğitim yapılarının dersliklerinde, ${TAHLIYE_PLANI}` },
+  { no: 20, kosul: 'yatakliSaglik', dayanak: 'Md. 134/2', metin: `Yataklı sağlık yapılarında ${TATBIKAT_GOZETIM}` },
+  { no: 21, kosul: 'okulUniversite', dayanak: 'Md. 134/2', metin: `İlköğretim, ortaöğretim ve yükseköğretim kurumlarında ${TATBIKAT_GOZETIM}` },
+  { no: 22, kosul: 'konaklamaOda', dayanak: 'Md. 134/2', metin: `Yatılan oda sayısı 25’ten fazla olan konaklama amaçlı yapılarda ${TATBIKAT_GOZETIM}` },
+  { no: 23, kosul: 'konut51', dayanak: 'Md. 134/2', metin: `Yapı yüksekliği 51,50 m’yi geçen yapılarda ${TATBIKAT_GOZETIM}` },
+  { no: 24, kosul: 'yuksekYapi', dayanak: 'Md. 134/2', metin: `Yüksek tehlikeli yapılarda ${TATBIKAT_GOZETIM}` },
+  { no: 25, kosul: 'tehlikeliMadde', dayanak: 'Md. 141/2', metin: 'Tehlikeli maddelerin bulundurulacağı yapılarda eksikliklerin tespiti durumunda veya esaslı tadilat yapılması hâlinde bu Yönetmeliğe uyulur.' },
+  { no: 26, kosul: 'lpgIstasyonu', dayanak: 'EK-14 NOT a', metin: 'Mevcut LPG ikmal istasyonları için; toplanma ve konaklama amaçlı binalar ile yataklı sağlık yapıları ve eğitim yapıları parsel sınırına olan mesafeler %60 azaltılır. En az 2 m yüksekliğinde, 25 cm genişliğinde, 240 dakika yangına dayanıklı duvar yapılması hâlinde %80 azaltılır.' },
+  { no: 27, kosul: 'akaryakitIstasyonu', dayanak: 'EK-15 NOT a-b', metin: 'Mevcut akaryakıt servis istasyonlarında; yataklı sağlık yapıları ve eğitim yapıları parsel sınırına olan mesafeler, 1,5 m yüksekliğinde, 25 cm genişliğinde, 240 dakika yangına dayanıklı duvar yapılması hâlinde %80 azaltılır. İlk ruhsat tarihi mülga Binaların Yangından Korunması Hakkında Yönetmeliğin yürürlüğe girdiği tarihten önce olan akaryakıt istasyonlarında; toplanma ve konaklama amaçlı binalar ile yataklı sağlık yapıları ve eğitim yapıları parsel sınırına olan mesafeler %60 azaltılır.' },
+  // Varsa (araç sormuyor; her yapıda)
+  { no: 30, kosul: 'herYapi', dayanak: 'Md. 141/4, 60/3-6', metin: 'Elektrikli araç şarj sistemleri kurulmuş veya kurulacaksa Madde 60’ın üçüncü, dördüncü, beşinci ve altıncı fıkralarına uyulması esastır; uyulamaması durumunda mahalli itfaiye teşkilatının görüşüne göre işlem tesis edilir. Şarj sistemleri kapalı otoparkların doğrudan dış ortama giriş-çıkışı olan katlarında kat kapasitesinin %20’sine kadar, diğer katlarında %10’una kadar tesis edilmesi esastır. Kapalı veya katlı açık otoparklarda şarj sistemlerinin elektrik beslemesini hızla kesebilecek bir acil elektrik kesme butonu bulundurulur. Araçların asansörle alındığı kapalı otoparklarda şarj sistemi kurulamaz. Müstakil konutlar hariç diğer yapılarda ev tipi prizler üzerinden şarj bağlantısı yapılamaz.' },
+  { no: 31, kosul: 'herYapi', dayanak: 'Md. 141/5', metin: 'Yapıya entegre güneş enerjisine dayalı elektrik üretim sistemleri kurulmuş veya kurulacaksa: saçak kotu 6,50 m’den fazla olan yapılarda kaçış mesafesi aranmaksızın, sistemlere ulaşım için temiz genişliği en az 80 cm olan merdiven yeterlidir. Panel sistemlerinde acil durum devre kesicileri kullanılır. Yapılarda panel sistemleri yerleşim planları ve ilgili standarda uygun uyarı levhaları bulunur.' },
+  // Her mevcut yapı
+  { no: 1, kosul: 'herYapi', dayanak: 'Md. 141/1', metin: 'Mülga Binaların Yangından Korunması Hakkında Yönetmelik hükümlerine uygun yangın tedbirleri alınmış mevcut yapılardan, Madde 141’in üçüncü, dördüncü ve beşinci fıkralarında belirtilenler hariç, ilave tedbir alınması istenmez. Yapı sahibi isterse bu Yönetmelik hükümlerine uyabilir.' },
+  { no: 2, kosul: 'herYapi', dayanak: 'Md. 141/2', metin: 'Mevcut yapılarda eksikliklerin tespiti durumunda veya esaslı tadilat yapılması hâlinde, Madde 141’in üçüncü, dördüncü ve beşinci fıkralarına uyulması şartıyla mülga Binaların Yangından Korunması Hakkında Yönetmelik hükümleri uygulanabilir. Tehlikeli maddelerin bulundurulacağı yapılarda bu Yönetmeliğe uyulur.' },
+  { no: 4, kosul: 'herYapi', dayanak: 'Md. 133/1-a, 133/3', metin: 'Kamu binaları dışındaki yapıların sahibi, yöneticisi ve sorumluları, mahalli itfaiye teşkilatından veya mahalli itfaiye teşkilatının gerekli gördüğü durumda yangın güvenlik uzmanlarından hizmet alarak yapının periyodik kontrollerini yaptırır ve raporlatır. Güncel yangın güvenlik raporu bulunmadığı veya geçerlilik süresi dolmasına rağmen yenilenmediği tespit edilenler ilgili idaresine bildirilir.' },
+  { no: 7, kosul: 'herYapi', dayanak: 'Md. 85/1, 91/1, 102/1', metin: 'Elektrik tesisatı ve sistemleri, duman kontrol sistemleri, yangın söndürme sistemleri ve taşınabilir söndürücülerin ilgili standartlarda belirtilen periyodik muayenesi yaptırılır. Belgeler, periyodik kontrolde sunulmak üzere yapıda yönetici varsa yönetici, yoksa yapı sahibi tarafından saklanır.' },
+  { no: 8, kosul: 'herYapi', dayanak: 'Md. 134/1, 134/3, 134/4', metin: 'Yapı sahibi, yöneticisi veya en üst yönetici tarafından görevlendirilecek birim amirinin sorumluluğunda yılda en az 1 kez yangın tahliye ve söndürme tatbikatı yapılır. Tatbikat uygun gerçekleşmezse 3 ay içinde tekrarlanır. Tatbikatın zamanını, senaryosunu ve katılımcıların bilgilendirildiği dokümanları içeren raporlar hazırlanır ve istenildiğinde sunulmak üzere saklanır.' },
+  { no: 9, kosul: 'herYapi', dayanak: 'Md. 5/12', metin: 'Yangın güvenlik sistemleri bakım, arıza gibi mücbir sebeplerle devre dışı kalırsa kısa sürede çalışır duruma getirilir; tekrar çalışır duruma getirilinceye kadar korumasız kalan bölgelerde ilave güvenlik personeli ile denetim yapılır ve gerekli tedbir alınır.' },
+  { no: 10, kosul: 'herYapi', dayanak: 'Md. 5/5', metin: 'Genel hayata etkili afetlerden sonra ulusal hasar tespit ekiplerinin hasarsız veya az hasarlı olarak belirlediği yapıların, hasar tespitinden itibaren en geç 3 ay içinde yangın güvenlik sistemlerinin muayenesi yapı sahibi veya yöneticisi tarafından yaptırılır. Muayene raporları periyodik kontrollerde sunulmak üzere saklanır.' },
+  { no: 11, kosul: 'herYapi', dayanak: 'Md. 6/6', metin: 'Yapı sahibi ya da yönetici değişikliğinde, periyodik kontrol ve muayenelere ilişkin bilgi ve belgeler yeni yapı sahibi ya da yeni görevlendirilen yöneticiye bildirilir.' }
+]

@@ -6,7 +6,7 @@ import {
   KURUMSAL_TURU, TICARET_TURU, YERLESIM, TOPLANMA_TURU, END_TURU, turGrubu, EK1, DEPO_TURU, DEPO_OTOPARK, DEPO_ARAC, DEPO_ARAC_NITELIK,
   DEPO_TANK, DEPO_TANK_M17, DEPO_TEHLIKE, DEPO_ALAN_BANT, DEPO_MIKTAR, DEPO_MALZEME, DEPO_TEHLIKELI_MALZEME, DEPO_DENEY, DEPO_METIN, YH_FAALIYET, YH_MOD, YH_EKRAN, YH_MADDE, YH_TESIS, YH_ISLEM, YH_ILISKI, DIGER_KULLANIM_KARTLARI, ILISKI, YARDIMCI_OLABILIR, ILISKI_METNI, KARMA_YOK,
   DIGER_VAR_METNI, ODA_BELIRSIZ, PROJEDEN, METIN, ALAN_TANIM, KULLANIM_KISA_AD, SINIF_KISA_AD, ANALIZ_BASLIKLARI, BIRLIKTE_BASLIKLARI, ANALIZ_BASLIK_SINIRI,
-  KONUT_ALT_TURU, SITE_KULLANICI, SITE_TURU, DIGER_YAZ, BURO_TURU, type SinifKod, type Secenek
+  KONUT_ALT_TURU, SITE_KULLANICI, SITE_TURU, DIGER_YAZ, BURO_TURU, BYY_ONERILER, type ByyKosul, type SinifKod, type Secenek
 } from '~/data/onDegerlendirme'
 import { sec, HAVUZ_ESLEME as HE, type SecimSonucu } from '~/utils/soruSecimi'
 
@@ -592,6 +592,35 @@ export function hesapla(d: Degerlendirme): Sonuc {
   const secim = yonlendirmeSecimi(c, kullanimlar)
   return { kullanimlar, nihai, genel, surucu: gecerli.filter(k => k.periyot === nihai), notlar, ...(({ basliklar, ad, adlar }) => ({ basliklar, analizAdi: ad, kullanimAdlari: adlar }))(analizBasliklari(c, kullanimlar)),
     sorular: secim ? secim.sorular.map(q => ({ id: q.id, metin: q.metin, konu: q.topicGroup })) : null }
+}
+
+// ── Mevcut yapı önerileri (Bina Yangın Yönetmeliği, 1/1/2028) ───────────────────
+// Yapıdaki bütün kullanımlara bakılır (esas, aynı yapıda bağımsız, yardımcı; ayrı yapılar hariç); bir öneri bir kez çıkar.
+// k: kullanım, p: o kullanımın cevap ön eki ('' esas, 'd_', 'd2_' …). Yükseklik ve oda yapı bilgisidir, ön eksiz.
+type KosulFn = (k: KullanimSonucu, c: Cevaplar, p: string) => boolean
+const kurumsalGrup = (c: Cevaplar, p: string) => turGrubu(KURUMSAL_TURU, c[`${p}kurumsalTuru`])
+const yhTesis = (c: Cevaplar, p: string, t: string) => ((c[`${p}yhFaaliyetler`]?.tesis ?? []) as string[]).includes(t)
+const BYY_KOSUL: Record<ByyKosul, KosulFn> = {
+  konutYuksek: (k, c) => k.sinif === 'konut' && ['30_50_51_50', 'ge_51_50'].includes(c.yukseklik),
+  konutSite: (k, c, p) => k.sinif === 'konut' && c[`${p}konutTuru`] === 'site',
+  konutDisi: k => k.sinif !== 'konut',
+  konaklama: k => k.sinif === 'konaklama',
+  saglik: (k, c, p) => k.sinif === 'kurumsal' && kurumsalGrup(c, p) === 'saglik',
+  egitim: (k, c, p) => k.sinif === 'kurumsal' && kurumsalGrup(c, p) === 'egitim',
+  yatakliSaglik: (k, c, p) => k.sinif === 'kurumsal' && ['hastane', 'huzurevi', 'bakim_merkezi', 'rehabilitasyon'].includes(c[`${p}kurumsalTuru`]),
+  okulUniversite: (k, c, p) => k.sinif === 'kurumsal' && ['okul', 'universite'].includes(c[`${p}kurumsalTuru`]),
+  konaklamaOda: (k, c) => k.sinif === 'konaklama' && c.oda === 'gt_25',
+  konut51: (k, c) => k.sinif === 'konut' && c.yukseklik === 'ge_51_50',
+  // "Yalnızca kendi ihtiyacı için" tutulan bölüm esas kullanıma tabi (ana_parcasi): yüksek tehlikeli yapı sayılmaz, tehlikeli madde yine var.
+  yuksekYapi: k => k.sinif === 'yuksek' && k.durum !== 'ana_parcasi',
+  tehlikeliMadde: k => k.sinif === 'yuksek',
+  lpgIstasyonu: (k, c, p) => k.sinif === 'yuksek' && yhTesis(c, p, 'lpg_tesis'),
+  akaryakitIstasyonu: (k, c, p) => k.sinif === 'yuksek' && yhTesis(c, p, 'akaryakit_istasyon'),
+  herYapi: () => true
+}
+export function byyOnerileri(c: Cevaplar, kullanimlar: KullanimSonucu[]) {
+  const yapida = kullanimlar.filter(k => k.sinif && (k.iliski === 'esas' || k.iliski === 'ayni' || k.iliski === 'yardimci'))
+  return BYY_ONERILER.filter(o => yapida.some(k => BYY_KOSUL[o.kosul](k, c, k.iliski === 'esas' ? '' : k.onek ?? 'd_')))
 }
 
 // ── Yapıya özel yönlendirme soruları (müşterinin soru havuzu v6 ve v7 çoklu seçim kuralı; utils/soruSecimi.ts) ─────

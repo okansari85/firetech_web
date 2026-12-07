@@ -9,6 +9,9 @@ const KURALLAR: [RegExp, string][] = [
   [/itfaiye/i, 'itfaiye'],
   [/duman|havalandırma/i, 'duman'],
   [/kapı|bölme|ayırım|kompartıman/i, 'kapi'],
+  // Şarj / GES başlıkları (BYY_ANALIZ_BASLIKLARI); araçtan önce, soru havuzundaki mevcut eşleşmeleri değiştirmez
+  [/şarj/i, 'elektrik'],
+  [/güneş/i, 'gunes'],
   [/otopark|araç/i, 'arac'],
   [/elektrik|pano|sunucu|ses-ışık/i, 'elektrik'],
   [/gaz|oksijen|patla|akaryakıt|tank|toz|tutuşma|tehlike/i, 'alert'],

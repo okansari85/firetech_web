@@ -643,8 +643,13 @@ export const ANALIZ_BASLIKLARI: Record<SinifKod, { varsayilan: string[]; tur?: R
 }
 // Birden fazla kullanım (aynı yapıda bağımsız veya yardımcı) seçildiğinde eklenenler. {A} → "Apartman ile Restoran / kafe" ya da "Apartman, market ve restoran / kafe".
 export const BIRLIKTE_BASLIKLARI = ['{A} arasında yangın ayırımı', 'Ortak kaçış yolları ve çıkışlar']
-// Sonuçta en fazla kaç başlık gösterilir (müşteri, 17 Ekim: 8).
-export const ANALIZ_BASLIK_SINIRI = 8
+// Sonuçta en fazla kaç başlık gösterilir (müşteri, 17 Ekim: 8; 8 Aralık: 10, şarj / GES başlıkları dahil).
+export const ANALIZ_BASLIK_SINIRI = 10
+// Şarj ünitesi / GES cevabı "Var" veya "Kurulacak" ise listenin sonuna eklenen başlıklar (sınıra dahil).
+export const BYY_ANALIZ_BASLIKLARI: { soru: string; baslik: string }[] = [
+  { soru: 'byySarj', baslik: 'Elektrikli araç şarj ünitesi güvenliği' },
+  { soru: 'byyGes', baslik: 'Güneş paneli (GES) güvenliği' }
+]
 
 // Ticaret: alan sorusunda "Bilmiyorum / Emin değilim" seçilince gösterilen tanım; ardından m² sorulur (müşteri, 10 Ekim).
 export const ALAN_TANIM = {
@@ -727,6 +732,16 @@ export const BYY_ZORUNLULUK_METIN = {
   alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026) · Yürürlük 1 Ocak 2028',
   yok: 'Yeni yönetmelik mevcut yapınıza ek tedbir getirmiyor.',
   yokDayanak: 'Md. 141/1'
+}
+// Sonuçta açılır-kapanır kart (zorunluluklar + öneriler); components/kontrol/SonucPaneli.vue
+export const BYY_KART = {
+  baslik: 'YENİ BİNA YANGIN YÖNETMELİĞİNE GÖRE MEVCUT YAPINIZ İÇİN ZORUNLULUKLAR',
+  alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026) · Yürürlük 1 Ocak 2028',
+  zorunlulukGrubu: 'ZORUNLULUKLAR',
+  oneriGrubu: 'ÖNERİLER',
+  zorunlulukSayisi: '{N} zorunluluk',
+  oneriSayisi: '{N} öneri',
+  zorunlulukYok: 'Ek zorunluluk yok'
 }
 export const BYY_ZORUNLULUKLAR: { kod: string; baslik: string; metin: string; dayanak: string; kosul: ByyKosul; sonTarih?: string }[] = [
   { kod: 'konut', kosul: 'konutYuksek', sonTarih: '1 Ocak 2029', baslik: 'Algılama ve taşınabilir söndürücü', dayanak: 'Md. 141/3, Geçici Md. 4/1',

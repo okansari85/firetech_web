@@ -111,5 +111,23 @@ test('Karma: konut ≥51,50 + iki büro + iki yüksek tehlikeli + iki cezaevi b�
   assert.deepEqual(k, ['konut', 'sarj', 'ges', 'tehlikeli', 'ceza'])
 })
 
+// ── Analiz başlıkları: şarj / GES (BYY_ANALIZ_BASLIKLARI), sınır 10 ──────────────
+const basliklar = (esas, c) => hesapla(tamam(esas, c)).basliklar
+const [SARJ, GES] = V.BYY_ANALIZ_BASLIKLARI.map(b => b.baslik)
+const BURO = { buroTuru: 'b4', alan: 'le_1000' }
+test('Başlık sınırı 10', () => assert.equal(V.ANALIZ_BASLIK_SINIRI, 10))
+test('Şarj var → şarj başlığı; GES yok → GES başlığı yok', () => { const b = basliklar('buro', { ...BURO, byySarj: 'var' }); assert.ok(b.includes(SARJ)); assert.ok(!b.includes(GES)) })
+test('GES kurulacak → GES başlığı', () => assert.ok(basliklar('buro', { ...BURO, byyGes: 'kurulacak' }).includes(GES)))
+test('Şarj yok, GES yok → ikisi de yok', () => { const b = basliklar('buro', BURO); assert.ok(!b.includes(SARJ) && !b.includes(GES)) })
+test('Karma + şarj + GES → en fazla 10, sonda şarj, GES; tekrar yok', () => {
+  const b = basliklar('konut', { konutTuru: 'apartman', konutAltTuru: 'a1', yukseklik: 'ge_51_50', digerVar: 'evet', byySarj: 'var', byyGes: 'var',
+    diger_1: 'buro', d_buroTuru: 'b4', iliski_buro: 'ayni', digerDaha_1: 'evet',
+    diger_2: 'konaklama', d2_konaklamaTuru: 'otel', iliski2_konaklama: 'ayni', digerDaha_2: 'evet',
+    diger_3: 'ticaret', d3_ticaretTuru: 'market', iliski3_ticaret: 'ayni', digerDaha_3: 'evet',
+    diger_4: 'endustri', d4_endTuru: 'e1', d4_endTehlike: 'orta', iliski4_endustri: 'ayni', digerDaha_4: 'evet',
+    diger_5: 'kurumsal', d5_kurumsalTuru: 'okul', iliski5_kurumsal: 'ayni', digerDaha_5: 'hayir', alan: 'gt_1000', oda: 'gt_25' })
+  assert.ok(b.length <= 10, `${b.length}`); assert.deepEqual(b.slice(-2), [SARJ, GES]); assert.equal(new Set(b).size, b.length)
+})
+
 console.log(`${gecen}/${toplam} geçti`)
 assert.equal(gecen, toplam)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Sonuç (YGU Rehberi "BinaSonuc" düzeni, FireTech dili): bina periyodu, belirleyen bilgi, kullanım tablosu,
 // nasıl karar verildi, detaylı analiz ön izlemesi ve uyarı. Metinler data/onDegerlendirme.ts'de.
-import { METIN, SINIFLAR, DEPO_METIN, BYY_METIN, BYY_ZORUNLULUK_METIN } from '~/data/onDegerlendirme'
+import { METIN, SINIFLAR, DEPO_METIN, BYY_KART, BYY_ZORUNLULUK_METIN } from '~/data/onDegerlendirme'
 import { byyOnerileri, byyZorunluluklari, type Sonuc, type KullanimSonucu, type Cevaplar } from '~/utils/onDegerlendirmeMotoru'
 
 const props = defineProps<{ sonuc: Sonuc; c: Cevaplar }>()
@@ -28,10 +28,10 @@ const duzenleDugmeleri = computed(() => {
 // Mevcut yapı önerileri (yeni Bina Yangın Yönetmeliği); kayıtlı sonuca girmez, cevaplardan hesaplanır
 const oneriler = computed(() => byyOnerileri(props.c, props.sonuc.kullanimlar))
 // Yeni yönetmelikle gelen zorunluluklar; hiçbiri uymazsa tek satır "ek tedbir getirmiyor" (Md. 141/1)
-const zorunluluklar = computed(() => {
-  const l = byyZorunluluklari(props.c, props.sonuc.kullanimlar)
-  return l.length ? l : [{ kod: 'yok', baslik: '', metin: BYY_ZORUNLULUK_METIN.yok, dayanak: BYY_ZORUNLULUK_METIN.yokDayanak }]
-})
+const zorunluluklar = computed(() => byyZorunluluklari(props.c, props.sonuc.kullanimlar))
+// Yeni yönetmelik kartı (zorunluluklar + öneriler): varsayılan kapalı
+const byyAcik = ref(false)
+const ZORUNLULUK_IKON: Record<string, string> = { konut: 'alarm', sarj: 'elektrik', ges: 'gunes', tehlikeli: 'alert', ceza: 'building', enerji: 'building' }
 const blok = computed(() => (props.c.blokAdi ? `Değerlendirilen yapı: ${props.c.blokAdi}` : ''))
 // Soru ikonu: soru havuzundaki konu grubuna göre; pakete özgü konularda metne göre (utils/baslikIkonu.ts)
 const KONU_IKON: Record<string, string> = {
@@ -79,16 +79,6 @@ const soruIkonu = (q: { metin: string; konu: string }) => KONU_IKON[q.konu] ?? b
       <!-- Yapıya özel yönlendirme soruları (soru havuzu; cevap beklenmez). Seçilemezse eski analiz başlıkları. -->
       <ul v-if="sonuc.sorular?.length" class="basliklar sorular"><li v-for="q in sonuc.sorular" :key="q.id"><span class="b-ikon"><AppIcon :name="soruIkonu(q)" /></span>{{ q.metin }}</li></ul>
       <ul v-else class="basliklar"><li v-for="b in sonuc.basliklar" :key="b"><span class="b-ikon"><AppIcon :name="baslikIkonu(b)" /></span>{{ b }}</li></ul>
-      <!-- Yeni yönetmelikle gelen zorunluluklar: data/onDegerlendirme.ts BYY_ZORUNLULUKLAR -->
-      <p class="analiz-etiket">{{ BYY_ZORUNLULUK_METIN.baslik }}</p>
-      <p class="oneri-alt">{{ BYY_ZORUNLULUK_METIN.alt }}</p>
-      <ul class="oneriler"><li v-for="z in zorunluluklar" :key="z.kod"><strong v-if="z.baslik">{{ z.baslik }}:</strong> {{ z.metin }}<small>Dayanak: {{ z.dayanak }}<template v-if="z.sonTarih"> · Son tarih: {{ z.sonTarih }}</template></small></li></ul>
-      <!-- Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026); metinler data/onDegerlendirme.ts BYY_ONERILER -->
-      <template v-if="oneriler.length">
-        <p class="analiz-etiket">{{ BYY_METIN.baslik }}</p>
-        <p class="oneri-alt">{{ BYY_METIN.alt }}</p>
-        <ul class="oneriler"><li v-for="o in oneriler" :key="o.no">{{ o.metin }}<small>Dayanak: {{ o.dayanak }}</small></li></ul>
-      </template>
       <!-- Analize çağrı metni: aynı yerde, vurgulu kutuda (kullanıcı 18 Ekim 2026) -->
       <div class="deger-kutu">
         <p class="deger-soru">{{ METIN.degerSoru }}</p>
@@ -98,6 +88,51 @@ const soruIkonu = (q: { metin: string; konu: string }) => KONU_IKON[q.konu] ?? b
         <button type="button" class="btn analiz-btn" @click="navigateTo('/ucretli-analiz')">{{ METIN.cta }} <AppIcon name="arrow" class="ico" /></button>
         <button type="button" class="btn ghost" @click="emit('duzenle')">Cevapları Düzenle</button>
         <button type="button" class="link" @click="emit('yeni')">Yeni değerlendirme</button>
+      </div>
+    </div>
+
+    <!-- Yeni Bina Yangın Yönetmeliği: zorunluluklar (BYY_ZORUNLULUKLAR) + öneriler (BYY_ONERILER); açılır-kapanır -->
+    <div class="card byy" :class="{ acik: byyAcik }">
+      <h3 class="byy-h">
+        <button type="button" class="byy-bas" :aria-expanded="byyAcik" aria-controls="byy-icerik" @click="byyAcik = !byyAcik">
+          <span class="byy-kalkan"><AppIcon name="shield" /></span>
+          <span class="byy-yazi">
+            <span class="byy-baslik">{{ BYY_KART.baslik }}</span>
+            <span class="byy-alt">{{ BYY_KART.alt }}</span>
+            <span class="byy-rozetler">
+              <span class="byy-rozet">{{ zorunluluklar.length ? BYY_KART.zorunlulukSayisi.replace('{N}', String(zorunluluklar.length)) : BYY_KART.zorunlulukYok }}</span>
+              <span class="byy-rozet">{{ BYY_KART.oneriSayisi.replace('{N}', String(oneriler.length)) }}</span>
+            </span>
+          </span>
+          <AppIcon name="chevron" class="byy-ok" />
+        </button>
+      </h3>
+      <div id="byy-icerik" class="byy-govde">
+        <div class="byy-ic">
+          <div class="byy-panel">
+            <p class="byy-grup">{{ BYY_KART.zorunlulukGrubu }}</p>
+            <ul v-if="zorunluluklar.length" class="byy-zor">
+              <li v-for="z in zorunluluklar" :key="z.kod">
+                <span class="z-ikon" :class="{ tehlike: z.kod === 'tehlikeli' }"><AppIcon :name="ZORUNLULUK_IKON[z.kod] ?? 'building'" /></span>
+                <div class="z-govde">
+                  <strong>{{ z.baslik }}</strong>
+                  <p>{{ z.metin }}</p>
+                  <div class="z-alt">
+                    <small>Dayanak: {{ z.dayanak }}</small>
+                    <span v-if="z.sonTarih" class="z-tarih">Son tarih: {{ z.sonTarih }}</span>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <p v-else class="byy-yok">{{ BYY_ZORUNLULUK_METIN.yok }}<small>Dayanak: {{ BYY_ZORUNLULUK_METIN.yokDayanak }}</small></p>
+            <template v-if="oneriler.length">
+              <p class="byy-grup">{{ BYY_KART.oneriGrubu }}</p>
+              <ul class="byy-oneri">
+                <li v-for="o in oneriler" :key="o.no"><AppIcon name="check" class="o-ikon" /><span>{{ o.metin }}<small>Dayanak: {{ o.dayanak }}</small></span></li>
+              </ul>
+            </template>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -173,9 +208,6 @@ td:first-child { font-family: var(--font-head); font-weight: 700; color: var(--n
 .basliklar li:hover { border-color: var(--gold); box-shadow: 0 4px 14px -8px rgba(156, 112, 32, .45); }
 /* Sorular başlıklardan uzun: metin gövde yazısıyla, biraz küçük */
 .basliklar.sorular li { align-items: flex-start; font-family: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.45; }
-.oneri-alt { margin: 4px 0 10px; font-size: 14px; color: var(--muted); }
-.oneriler { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
-.oneriler small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
 .b-ikon {
   display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px;
   /* Lacivert zeminde daha belirgin olsun diye markanın altınından açık ton */
@@ -200,6 +232,57 @@ td:first-child { font-family: var(--font-head); font-weight: 700; color: var(--n
 @media (max-width: 640px) { .analiz-btn { min-height: 62px; } }
 .ico { width: 20px; height: 20px; }
 .link { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+/* Yeni yönetmelik kartı: kapalıyken lacivert şerit, açılınca kırık beyaz panel */
+.byy { padding: 0; overflow: hidden; background: var(--navy); border: 0; border-left: 6px solid var(--gold); }
+.byy-h { margin: 0; font-size: inherit; }
+.byy-bas {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 20px 22px;
+  border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer;
+}
+.byy-bas:focus-visible { outline-offset: -4px; }
+.byy-kalkan { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 12px; background: rgba(255, 255, 255, .07); color: var(--gold-2); box-shadow: inset 0 0 0 1px rgba(184, 145, 63, .45); }
+.byy-kalkan svg { width: 30px; height: 30px; stroke-width: 1.9; }
+.byy-yazi { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.byy-baslik { font-family: var(--font-head); font-size: clamp(17px, 2vw, 21px); font-weight: 800; letter-spacing: .4px; line-height: 1.2; text-transform: uppercase; color: #fff; }
+.byy-alt { font-size: 13px; color: #c9d3de; }
+.byy-rozetler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.byy-rozet { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(184, 145, 63, .6); font-family: var(--font-head); font-size: 12.5px; font-weight: 700; letter-spacing: .3px; color: var(--gold-2); }
+.byy-ok { flex: none; width: 28px; height: 28px; color: var(--gold-2); transition: transform .3s ease; }
+.byy.acik .byy-ok { transform: rotate(180deg); }
+/* Yükseklik geçişi: 0fr → 1fr; kapalıyken ekran okuyucudan da gizli (visibility) */
+.byy-govde { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility 0s .35s; }
+.byy.acik .byy-govde { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .35s ease; }
+.byy-ic { min-height: 0; overflow: hidden; }
+.byy-panel { margin: 0 14px 14px; padding: 18px 20px 20px; border-radius: 10px; background: var(--paper); }
+.byy-grup { margin: 0 0 10px; font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: .8px; color: var(--gold); }
+.byy-zor + .byy-grup, .byy-yok + .byy-grup { margin-top: 22px; }
+.byy-zor { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.byy-zor li { display: flex; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.z-ikon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--navy); color: #f5d27e; }
+.z-ikon.tehlike { background: var(--red); color: #fff; }
+.z-ikon svg { width: 22px; height: 22px; stroke-width: 2; }
+.z-govde { flex: 1; min-width: 0; }
+.z-govde strong { display: block; font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--navy); line-height: 1.25; }
+.z-govde p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+.z-alt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; }
+.z-alt small, .byy-yok small, .byy-oneri small { font-size: 12px; color: var(--muted); }
+.z-tarih { padding: 3px 10px; border-radius: 999px; background: #fbf6ea; border: 1px solid var(--gold-line); font-family: var(--font-head); font-size: 12.5px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+.byy-yok { margin: 0; font-size: 14.5px; color: var(--ink); }
+.byy-yok small { display: block; margin-top: 2px; }
+.byy-oneri { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.byy-oneri li { display: flex; gap: 10px; }
+.byy-oneri small { display: block; margin-top: 2px; }
+.o-ikon { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--gold); stroke-width: 2.2; }
+@media (prefers-reduced-motion: reduce) { .byy-govde, .byy.acik .byy-govde, .byy-ok { transition: none; } }
+@media print { .byy-govde { grid-template-rows: 1fr; visibility: visible; } .byy-ok { display: none; } }
+@media (max-width: 640px) {
+  .byy-bas { gap: 12px; padding: 16px 14px; align-items: flex-start; }
+  .byy-kalkan { width: 42px; height: 42px; }
+  .byy-kalkan svg { width: 24px; height: 24px; }
+  .byy-ok { margin-top: 8px; }
+  .byy-panel { margin: 0 8px 8px; padding: 14px 12px 16px; }
+  .byy-zor li { padding: 12px; gap: 12px; }
+}
 @media (max-width: 760px) {
   .ana { grid-template-columns: 1fr; }
   .periyot { align-items: flex-start; }

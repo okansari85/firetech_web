@@ -5,7 +5,7 @@ import {
   SINIFLAR, PERIYOT, TOPLANMA_KISI_ESIGI, YUKSEKLIK, ALAN, ODA, TEHLIKE, EVET_HAYIR, KONUT_TURU, KONAKLAMA_TURU,
   KURUMSAL_TURU, TICARET_TURU, YERLESIM, TOPLANMA_TURU, END_TURU, turGrubu, EK1, DEPO_TURU, DEPO_OTOPARK, DEPO_ARAC, DEPO_ARAC_NITELIK,
   DEPO_TANK, DEPO_TANK_M17, DEPO_TEHLIKE, DEPO_ALAN_BANT, DEPO_MIKTAR, DEPO_MALZEME, DEPO_TEHLIKELI_MALZEME, DEPO_DENEY, DEPO_METIN, YH_FAALIYET, YH_MOD, YH_EKRAN, YH_MADDE, YH_TESIS, YH_ISLEM, YH_ILISKI, DIGER_KULLANIM_KARTLARI, ILISKI, YARDIMCI_OLABILIR, ILISKI_METNI, KARMA_YOK,
-  DIGER_VAR_METNI, ODA_BELIRSIZ, PROJEDEN, METIN, ALAN_TANIM, KULLANIM_KISA_AD, SINIF_KISA_AD, ANALIZ_BASLIKLARI, BIRLIKTE_BASLIKLARI, ANALIZ_BASLIK_SINIRI,
+  DIGER_VAR_METNI, ODA_BELIRSIZ, PROJEDEN, METIN, ALAN_TANIM, KULLANIM_KISA_AD, SINIF_KISA_AD, ANALIZ_BASLIKLARI, BIRLIKTE_BASLIKLARI, ANALIZ_BASLIK_SINIRI, BYY_ANALIZ_BASLIKLARI,
   KONUT_ALT_TURU, SITE_KULLANICI, SITE_TURU, DIGER_YAZ, BURO_TURU, BYY_ONERILER, BYY_ZORUNLULUKLAR, VAR_KURULACAK_YOK, type ByyKosul, type SinifKod, type Secenek
 } from '~/data/onDegerlendirme'
 import { sec, HAVUZ_ESLEME as HE, type SecimSonucu } from '~/utils/soruSecimi'
@@ -515,7 +515,9 @@ const TUR_SORUSU: Partial<Record<SinifKod, { id: string; secenekler: Secenek[]; 
 const yhTur = (v: any): string | undefined => v ? (v.tesis?.[0] ?? v.madde?.[0]) : undefined
 function analizBasliklari(c: Cevaplar, kullanimlar: KullanimSonucu[]): { basliklar: string[]; ad: string; adlar: string } {
   const birlikte = kullanimlar.filter(k => k.sinif && (k.iliski === 'esas' || k.iliski === 'ayni' || k.iliski === 'yardimci'))
-  if (!birlikte.length) return { basliklar: METIN.basliklar, ad: METIN.analizAdiYedek, adlar: METIN.degerAdYedek }
+  // Şarj ünitesi / GES "Var" veya "Kurulacak": listenin sonunda, sınıra dahil
+  const ek = BYY_ANALIZ_BASLIKLARI.filter(b => ['var', 'kurulacak'].includes(c[b.soru])).map(b => b.baslik)
+  if (!birlikte.length) return { basliklar: [...METIN.basliklar, ...ek], ad: METIN.analizAdiYedek, adlar: METIN.degerAdYedek }
   const parcalar = birlikte.map((k) => {
     const s = k.sinif!
     const soru = TUR_SORUSU[s]
@@ -537,7 +539,7 @@ function analizBasliklari(c: Cevaplar, kullanimlar: KullanimSonucu[]): { baslikl
     if (parcalar.some(p => p.ayni)) ortak.push(BIRLIKTE_BASLIKLARI[1]!)
   }
   // En fazla ANALIZ_BASLIK_SINIRI başlık: ortak başlıklar her zaman kalır; kullanımlardan önce her birinin 1., yer kalırsa 2. başlığı.
-  const yer = ANALIZ_BASLIK_SINIRI - ortak.length
+  const yer = ANALIZ_BASLIK_SINIRI - ortak.length - ek.length
   const kullanimBasliklari: string[] = []
   for (let sira = 0; sira < 2; sira++) {
     for (const p of parcalar) {
@@ -553,7 +555,7 @@ function analizBasliklari(c: Cevaplar, kullanimlar: KullanimSonucu[]): { baslikl
   // "Rezidans ve büro" / "Apartman, restoran / kafe ve büro": ilki büyük harfle, diğerleri küçük
   const tekil = [...new Set(parcalar.map(p => p.ad))].map((a, i) => (i ? kucuk(a) : a))
   const adlar = tekil.length > 1 ? `${tekil.slice(0, -1).join(', ')} ve ${tekil[tekil.length - 1]}` : tekil[0] ?? METIN.degerAdYedek
-  return { basliklar: [...new Set([...sirali, ...ortak])], ad, adlar }
+  return { basliklar: [...new Set([...sirali, ...ortak, ...ek])], ad, adlar }
 }
 
 // Tek tek eklenen diğer kullanımlar (diger_1, diger_2 …; "başka kullanım daha var mı?" evet oldukça). en: en fazla kaç tane okunur.

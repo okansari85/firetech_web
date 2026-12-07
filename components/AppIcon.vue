@@ -35,7 +35,9 @@ const paths: Record<string, string> = {
   arrow: 'M5 12h14 M13 6l6 6-6 6',
   menu: 'M4 7h16 M4 12h16 M4 17h16',
   close: 'M6 6l12 12 M18 6L6 18',
-  check: 'M5 12l5 5 9-10'
+  check: 'M5 12l5 5 9-10',
+  gunes: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
+  chevron: 'M6 9l6 6 6-6'
 }
 </script>
 

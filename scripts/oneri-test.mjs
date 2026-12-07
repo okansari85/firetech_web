@@ -129,5 +129,13 @@ test('Karma + şarj + GES → en fazla 10, sonda şarj, GES; tekrar yok', () => 
   assert.ok(b.length <= 10, `${b.length}`); assert.deepEqual(b.slice(-2), [SARJ, GES]); assert.equal(new Set(b).size, b.length)
 })
 
+test('Soru kutusu: büro + şarj var + GES kurulacak → 8 havuz sorusu + 2 başlık = 10', () => {
+  const s = hesapla({ esas: 'buro', c: { buroTuru: V.BURO_TURU[0].deger, alan: 'le_1000', digerVar: 'hayir', byySarj: 'var', byyGes: 'kurulacak' } })
+  assert.ok(s.sorular, 'soru seçimi yok')
+  assert.equal(s.sorular.length, 10); assert.deepEqual(s.sorular.slice(8).map(q => q.id), ['byySarj', 'byyGes'])
+  const y = hesapla({ esas: 'buro', c: { buroTuru: V.BURO_TURU[0].deger, alan: 'le_1000', digerVar: 'hayir', byySarj: 'yok', byyGes: 'yok' } })
+  assert.equal(y.sorular.length, 8)
+})
+
 console.log(`${gecen}/${toplam} geçti`)
 assert.equal(gecen, toplam)

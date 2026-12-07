@@ -602,7 +602,9 @@ export function hesapla(d: Degerlendirme): Sonuc {
   if (genel === 'tanimsiz') notlar.push(METIN.tanimsizNot)
   const secim = yonlendirmeSecimi(c, kullanimlar)
   return { kullanimlar, nihai, genel, surucu: gecerli.filter(k => k.periyot === nihai), notlar, ...(({ basliklar, ad, adlar }) => ({ basliklar, analizAdi: ad, kullanimAdlari: adlar }))(analizBasliklari(c, kullanimlar)),
-    sorular: secim ? secim.sorular.map(q => ({ id: q.id, metin: q.metin, konu: q.topicGroup })) : null }
+    // Havuzun 8 sorusuna şarj / GES başlıkları eklenir (en fazla 10; kullanıcı 8 Ara 2026)
+    sorular: secim ? [...secim.sorular.map(q => ({ id: q.id, metin: q.metin, konu: q.topicGroup })),
+      ...BYY_ANALIZ_BASLIKLARI.filter(b => ['var', 'kurulacak'].includes(c[b.soru])).map(b => ({ id: b.soru, metin: b.baslik, konu: '' }))] : null }
 }
 
 // ── Mevcut yapı önerileri (Bina Yangın Yönetmeliği, 1/1/2028) ───────────────────

@@ -166,7 +166,7 @@ export const YERLESIM: Secenek[] = [
   { deger: 'tek', etiket: 'Tek bina' },
   { deger: 'yerleske', etiket: 'Kampüs / yerleşke / kompleks içindeki bir yapı', aciklama: 'Yerleşkeye tek bir periyot verilmez; değerlendirdiğiniz yapıyı düşünerek devam edin.' }
 ]
-// Toplanma: kullanıcı yükü = alan ÷ katsayı (Bina Yangın Yönetmeliği EK-5; bütün satırlar net alan, EK-5 NOT). "50 kişiden fazla mısınız?" diye doğrudan sorulmaz.
+// Toplanma: kullanıcı yükü = alan ÷ katsayı (BYKHY Ek-5/A). "50 kişiden fazla mısınız?" diye doğrudan sorulmaz.
 export type ToplanmaTuru = Secenek & { mod: 'tek' | 'oturma_ayakta' | 'dogrulama'; katsayi?: number; alanTuru?: 'net' | 'brüt' }
 export const TOPLANMA_TURU: ToplanmaTuru[] = [
   { deger: 'restoran', etiket: 'Restoran', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
@@ -179,14 +179,14 @@ export const TOPLANMA_TURU: ToplanmaTuru[] = [
   { deger: 'tiyatro', etiket: 'Tiyatro', grup: 'salon', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
   { deger: 'konser_salonu', etiket: 'Konser ve Gösteri Salonu', grup: 'salon', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
   { deger: 'konferans_salonu', etiket: 'Konferans ve Toplantı Salonu', grup: 'salon', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
-  { deger: 'muze', etiket: 'Müze', mod: 'tek', katsayi: 5, alanTuru: 'net' },
+  { deger: 'muze', etiket: 'Müze', mod: 'tek', katsayi: 5, alanTuru: 'brüt' },
   { deger: 'sergi', etiket: 'Sergi ve Fuar Alanı', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
   { deger: 'ibadet', etiket: 'İbadethane', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
-  { deger: 'spor', etiket: 'Spor Salonu', mod: 'tek', katsayi: 3, alanTuru: 'net' },
+  { deger: 'spor', etiket: 'Spor Salonu', mod: 'tek', katsayi: 3, alanTuru: 'brüt' },
   { deger: 'stadyum', etiket: 'Stadyum', mod: 'dogrulama' },
-  { deger: 'terminal', etiket: 'Terminal', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
-  { deger: 'gar', etiket: 'Gar', grup: 'terminal', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
-  { deger: 'havaalani', etiket: 'Havaalanı', grup: 'terminal', mod: 'tek', katsayi: 1.5, alanTuru: 'net' },
+  { deger: 'terminal', etiket: 'Terminal', mod: 'tek', katsayi: 3, alanTuru: 'net' },
+  { deger: 'gar', etiket: 'Gar', grup: 'terminal', mod: 'tek', katsayi: 3, alanTuru: 'net' },
+  { deger: 'havaalani', etiket: 'Havaalanı', grup: 'terminal', mod: 'tek', katsayi: 3, alanTuru: 'net' },
   // Düzeltme 02: kendi yazdığı tür eşleşmezse kişi yükü hesaplanmaz, doğrulama gerekir
   { deger: 'kendim', etiket: 'Diğer', aciklama: '(Kendim Yazacağım)', mod: 'dogrulama' }
 ]
@@ -195,11 +195,11 @@ export const END_TURU: Secenek[] = [
   'Tekstil Fabrikası', 'İplik ve Dokuma Tesisi', 'Gıda İşleme Tesisi', 'Un ve Yem Fabrikası', 'Mobilya İmalathanesi',
   'Plastik Enjeksiyon Tesisi', 'Matbaa', 'Boyahane', 'Enerji Üretim Tesisi', 'Rafineri'
 ].map((etiket, i) => ({ deger: `e${i + 1}`, etiket }))
-// Endüstri: tehlike sınıfı bilinmiyorsa Bina Yangın Yönetmeliği EK-1 sırasıyla (C → B → A) kontrol edilir.
+// Endüstri: tehlike sınıfı bilinmiyorsa BYKHY Ek-1 sırasıyla (C → B → A) kontrol edilir.
 export const EK1 = {
-  C: { baslik: 'Bina Yangın Yönetmeliği Ek-1/C — Yüksek Tehlike Kullanım Alanları', ornekler: ['Kumaş ve muşamba yer döşemeleri imalatı, reçine, lamba isi ve terebentin üretimi, kauçuk benzeri üretimi, odun yünü üretimi, kibrit üreticileri, solvent kullanılan boya uygulama atölyeleri, buzdolabı fabrikaları, baskı işleri ve matbaalar, PP/PE/PS veya benzer yanma özelliklerine (O.T.3 dışında) sahip malzemeler için kablo fabrikaları, PP/PE/PS veya benzer yanma özelliklerine (O.T.3 dışında) sahip malzemeler için enjeksiyon kalıplama (plastik), PP/PE/PS veya benzer yanma özelliklerine (O.T.3 dışında) sahip malzemeler için plastik fabrikaları ve plastik ürünler (köpük plastikler hariç), kauçuk ürün fabrikaları, sentetik elyaf fabrikaları (akrilik hariç), halat fabrikaları, genleşmemiş plastiklerin de dâhil olduğu halı fabrikaları, plastik ve kauçuk içeren ayakkabı fabrikaları', 'Aydınlatma fişeği fabrikaları, katran damıtma, otobüs, kamyon ve vagonların depolamasının ve bakım, onarım işlemlerinin yapıldığı yapılar, mum ve balmumu fabrikaları, kâğıt makine bölümleri, kauçuk ve köpük plastik içeren halı fabrikaları, kereste fabrikası, boya, pigment (renk maddesi) ve vernik üretimi, yonga levha üretimi', 'Selüloz nitrat fabrikaları, araç lastik üretimi, plastik köpük ve sünger imalathaneleri (ağırlıklı olarak genleşmemiş plastikten oluşan malzemeler)', 'Havai fişek fabrikaları'] },
-  B: { baslik: 'Bina Yangın Yönetmeliği Ek-1/B — Orta Tehlike Kullanım Alanları', ornekler: ['Cam ve seramikler: cam fabrikaları', 'Kimyasallar: çimento işleri, fotoğraf film fabrikaları, boyama işlemleri, sabun fabrikaları, fotoğraf laboratuvarları, su bazlı boya kullanılan boyama atölyeleri', 'Mühendislik: metal levha üretimi fabrikaları, metal işleri, elektronik fabrikaları, çamaşır makinesi fabrikaları, radyo ekipman fabrikaları, araba bakım/servis atölyeleri', 'Yiyecek ve içecekler: mezbahalar, mandıralar, fırınlar, bisküvi, çikolata, şekerleme imalathaneleri, bira fabrikaları, hayvan yemi fabrikaları, meyve kurutma, suyu çıkarılmış sebze ve çorba fabrikaları, şeker imalathaneleri, tahıl değirmenleri, alkol damıtma', 'Çeşitli: hastaneler, oteller, konutlar, lokantalar, kütüphaneler (kitap depoları hariç), okullar, bürolar (düşük tehlike sınıfında sayılanlar hariç), fizik laboratuvarları, çamaşırhaneler, otoparklar, müzeler, radyo ve televizyon yayınevleri, tren istasyonları, tesisat odaları, şehirler arası otobüs terminalleri, çiftlikler, sinemalar, tiyatrolar, konser salonları, tütün fabrikaları, film ve TV yapım stüdyoları', 'Kâğıt: cilthaneler, mukavva fabrikaları, kâğıt fabrikaları, atık kâğıt işletmeleri', 'Ticaret amaçlı binalar / bölümler: bilgisayara veri işleme ofisleri (veri saklama odaları ve düşük tehlike sınıfında sayılanlar hariç), büyük mağazalar, alışveriş merkezleri, veri merkezleri, sergi salonları', 'Tekstiller ve konfeksiyon: deri eşya fabrikaları, halı fabrikaları (kauçuk ve köpük plastik hariç), kumaş ve giysi fabrikaları, ayakkabı imalathaneleri (plastik ve kauçuk hariç), triko (örgü), ev tekstili (bez) fabrikaları, yatak, şilte fabrikaları (köpük plastik hariç), dikim ve dokuma atölyeleri, yün ve yünlü kumaş atölyeleri, pamuk iplikhanesi, keten ve kenevir hazırlama tesisleri', 'Kereste ve tahta: ahşap işleri fabrikaları, mobilya fabrikaları (köpük plastikler hariç), mobilya mağazaları, koltuk, kanepe ve benzeri döşemelerin (plastik köpük hariç) imalathaneleri, odun talaşı fabrikaları, yonga levha fabrikaları, kontrplak levhaları', 'NOT: Orta Tehlike-1 ve Orta Tehlike-2 kullanım alanlarında boyama işlemi ve benzeri yüksek yangın yüküne sahip alanlar var ise kullanım alanları Orta Tehlike-3 olarak değerlendirilir.'] },
-  A: { baslik: 'Bina Yangın Yönetmeliği Ek-1/A — Düşük Tehlike Kullanım Alanları', ornekler: ['Düşük yangın yüküne sahip', 'Düşük yanabilirliği olan', 'Yangına karşı direnci en az 30 dakika olan', 'Net alanı 126 m²’den büyük kompartımanı olmayan mekânlar, okullar ve diğer eğitim kurumları (belirli alanları*), bürolar (belirli alanları*)', '* Kullanım alanları, bu Ekin (B) ve (C) Bölümleri kapsamına girmeyen alanlar.'] }
+  C: { baslik: 'BYKHY Ek-1/C — Yüksek Tehlike Kullanım Alanları', ornekler: ['Döşemelik kumaş ve muşamba fabrikaları', 'Aydınlatma fişeği, havai fişek ve selüloz nitrat fabrikaları', 'Boya, vernik ve renklendirici imalatı', 'Plastik köpük, sünger ve köpük lastik imalathaneleri', 'Yapay kauçuk, reçine ve terebentin imalatı; katran damıtma', 'Talaş fabrikaları, odun yünü imalatı', 'Otobüs ambarı, yüklü kamyon ve vagonlar'] },
+  B: { baslik: 'BYKHY Ek-1/B — Orta Tehlike Kullanım Alanları', ornekler: ['Cam ve seramik fabrikaları', 'Kimyasallar: boyama işlemleri, sabun, mum, kibrit fabrikaları, fotoğraf laboratuvarları', 'Otomotiv, elektronik, beyaz eşya, metal levha fabrikaları', 'Gıda: mezbaha, mandıra, fırın, bisküvi, çikolata, şeker, değirmen, bira, alkol damıtma', 'Kâğıt, mukavva fabrikaları, matbaa ve cilthaneler', 'Kablo, plastik döküm, kauçuk eşya, halat fabrikaları', 'Tekstil, deri, halı, giysi, ayakkabı imalathaneleri, iplikhaneler', 'Ahşap işleri, mobilya, yonga levha fabrikaları'] },
+  A: { baslik: 'BYKHY Ek-1/A — Düşük Tehlike Kullanım Alanları', ornekler: ['Düşük yangın yüküne ve düşük yanabilirliğe sahip', 'Yangına karşı direnci en az 30 dakika', 'Tek bir yangın kompartımanı 126 m²’den büyük değil (126 m² binanın toplam alanı değildir)', 'Ek-1/B veya Ek-1/C kapsamında değil'] }
 }
 // Depolama — R20 (Oğuz'un "Karar Akışı R20 · Hesaplama Açıklaması", 15 Kas 2026: Downloads\FIRETECH_Depolama_R20.html); V6 R1'in yerine.
 // Metinler ve seçenekler sayfadan aynen. R18: depolama türünün kendi faaliyeti değerlendirilir; konum, 50 m² ve yardımcı / bağımsız
@@ -325,7 +325,7 @@ export const DEPO_METIN = {
   // Sonuç gerekçeleri
   tehlikeSecildi: 'Seçilen yangın tehlike sınıfı.',
   malzemeHesabi: 'Malzeme/miktar aralıklarıyla yapılan teknik ön sınıflandırmaya göre.',
-  otoparkNormal: 'Normal otomobil otoparkı · Bina Yangın Yönetmeliği Ek-1/B mevcut kaynak eşleştirmesi.',
+  otoparkNormal: 'Normal otomobil otoparkı · BYKHY Ek-1/B mevcut kaynak eşleştirmesi.',
   filoNormal: 'Normal otomobil parkı karşılığı (mevcut kaynak kaydı).',
   ozelArac: 'Ek-1/C özel araç deposu mevcut kaynak karşılığı.',
   normalArac: 'Normal araç otoparkı mevcut kaynak karşılığı.',
@@ -526,7 +526,7 @@ export const YARDIM = {
   yukseklik: {
     baslik: 'Yapı yüksekliği nedir?',
     metin: [
-      'Mevzuata göre yapı yüksekliği; bodrum katlar, asma katlar ve çatı arası piyesler dâhil olmak üzere yapının inşa edilen bütün katlarının toplam yüksekliğidir.',
+      'BYKHY’ye göre yapı yüksekliği; bodrum katlar, asma katlar ve çatı arası piyesler dâhil olmak üzere yapının inşa edilen bütün katlarının toplam yüksekliğidir.',
       'Bina yüksekliği ise binanın kot aldığı noktadan saçak seviyesine kadar olan mesafedir; ikisi farklıdır.',
       'Bu değerlendirmede kat sayısı değil, yapı yüksekliği esas alınır. Tahmini kat sayısından metre hesabı yapmayın; mümkünse ruhsat, yapı kullanma izin belgesi veya onaylı projedeki değeri esas alın.'
     ]
@@ -677,7 +677,7 @@ export const METIN = {
   uyari: 'Bu sonuç resmî bir yangın güvenlik raporu veya periyodik kontrol raporu değildir. Kullanıcı tarafından verilen bilgiler doğrultusunda oluşturulan ön değerlendirme sonucudur.'
 }
 
-// ── Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026, sayı 33443) ─────────────
+// ── Mevcut yapı önerileri: Bina Yangın Yönetmeliği (RG 27.11.2026, sayı 33443; yürürlük 1/1/2028) ─────────────
 // Cümleler yönetmelik metnine sadık (kaynak: FARK_RAPORU.md bölüm B, BYY_CIKARIM.md). no: fark raporundaki B numarası.
 // kosul: utils/onDegerlendirmeMotoru.ts BYY_KOSUL. Ekrandaki sıra bu dizinin sırasıdır: sınıfa / yapıya özel, "varsa", her yapı.
 export type ByyKosul = 'konutYuksek' | 'konutSite' | 'konutDisi' | 'konaklama' | 'saglik' | 'egitim' | 'yatakliSaglik' | 'okulUniversite' |
@@ -687,7 +687,7 @@ const TAHLIYE_PLANI = 'kullanıcılar tarafından kolayca görülebilecek şekil
 const ACIL_EKIPLER = 'söndürme, kurtarma, koruma ve ilk yardım ekipleri oluşturulur.'
 export const BYY_METIN = {
   baslik: 'Mevcut Yapınız İçin Öneriler',
-  alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026)'
+  alt: 'Bina Yangın Yönetmeliği (RG 27.11.2026) · 1 Ocak 2028’de yürürlüğe girer'
 }
 export const BYY_ONERILER: { no: number; metin: string; dayanak: string; kosul: ByyKosul }[] = [
   // Sınıfa / yapıya özel

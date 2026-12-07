@@ -155,7 +155,7 @@ export function akis(d: Degerlendirme): Soru[] {
     if (tur.mod === 'tek') {
       need({ id: `${p}toplanmaAlani`, tip: 'sayi', grup, sinif: 'toplanma', birim: 'm²', bilinmiyorDugmesi: true, kisaAd: `${tur.etiket} alanı`,
         baslik: `${tur.etiket} bölümünün ${tur.alanTuru} alanı kaç m²?`,
-        aciklama: 'Kişi sayısı size sorulmaz; Bina Yangın Yönetmeliği EK-5’teki kullanıcı yükü katsayısıyla bu alandan hesaplanır.' })
+        aciklama: 'Kişi sayısı size sorulmaz; BYKHY Ek-5/A’daki kullanıcı yükü katsayısıyla bu alandan hesaplanır.' })
     } else if (tur.mod === 'oturma_ayakta') {
       need({ id: `${p}toplanmaOturma`, tip: 'sayi', grup, sinif: 'toplanma', birim: 'm²', bilinmiyorDugmesi: true, kisaAd: 'Oturulan alan', baslik: 'Oturulan kısımların net alanı kaç m²?' })
       need({ id: `${p}toplanmaAyakta`, tip: 'sayi', grup, sinif: 'toplanma', birim: 'm²', bilinmiyorDugmesi: true, kisaAd: 'Ayakta durulan alan', baslik: 'Ayakta durulan kısımların net alanı kaç m²?' })
@@ -254,7 +254,7 @@ export function akis(d: Degerlendirme): Soru[] {
     } else if (e === 'toplanma') {
       toplanmaSorulari('', 'yapi')
       const t = toplanmaKisi(c)
-      if (t.kisi !== null && t.kisi < TOPLANMA_KISI_ESIGI) need({ id: 'yonlendirToplanma', tip: 'bilgi', grup: 'yapi', kisaAd: '', baslik: 'Toplanma amaçlı bina olarak değerlendirilmez', aciklama: `${t.aciklama}. Bina Yangın Yönetmeliği Madde 15’e göre 50’den az kişinin toplanmasına uygun bölümler esas binanın kullanım sınıfına tabidir. Lütfen binanın esas kullanım sınıfını seçin.`, eylemler: [{ etiket: 'Esas kullanımı yeniden seç', tip: 'sinif-sec' }] })
+      if (t.kisi !== null && t.kisi < TOPLANMA_KISI_ESIGI) need({ id: 'yonlendirToplanma', tip: 'bilgi', grup: 'yapi', kisaAd: '', baslik: 'Toplanma amaçlı bina olarak değerlendirilmez', aciklama: `${t.aciklama}. BYKHY Madde 15’e göre 50’den az kişinin toplanmasına uygun bölümler esas binanın kullanım sınıfına tabidir. Lütfen binanın esas kullanım sınıfını seçin.`, eylemler: [{ etiket: 'Esas kullanımı yeniden seç', tip: 'sinif-sec' }] })
     } else if (e === 'endustri') {
       endustriSorulari('', 'yapi')
     } else if (e === 'depolama') {
@@ -437,7 +437,7 @@ function depolamaSonucu(c: Cevaplar, p: string): SinifCikti {
   if (tur === 'tank') {
     const t = c[`${p}depoTank`]
     if (t === undefined) return EKSIK
-    if (DEPO_TANK_M17.includes(t)) return p ? sure(PERIYOT.yuksekTehlike, 'Bağımsız yüksek tehlikeli bölüm; sınır olmaksızın (Bina Yangın Yönetmeliği Md. 17)') : EKSIK
+    if (DEPO_TANK_M17.includes(t)) return p ? sure(PERIYOT.yuksekTehlike, 'Bağımsız yüksek tehlikeli bölüm; sınır olmaksızın (BYKHY Md. 17)') : EKSIK
   }
   const t = c[`${p}depoTehlike`]
   if (t === undefined) return EKSIK
@@ -464,7 +464,7 @@ function sinifSonucu(s: SinifKod, c: Cevaplar, esas: boolean, p = esas ? '' : 'd
       const tur = TOPLANMA_TURU.find(x => x.deger === c[`${p}toplanmaTuru`])
       if (t.dogrulama) return { periyot: null, durum: 'inceleme', belirleyici: t.aciklama, soru: tur?.mod === 'dogrulama' ? `${p}toplanmaTuru` : tur?.mod === 'oturma_ayakta' ? `${p}toplanmaOturma` : `${p}toplanmaAlani` }
       if (t.kisi === null) return EKSIK
-      if (t.kisi < TOPLANMA_KISI_ESIGI) return { periyot: null, durum: 'ana_parcasi', belirleyici: `${t.aciklama}; 50’nin altında olduğu için esas kullanıma tabi (Bina Yangın Yönetmeliği Md. 15)` }
+      if (t.kisi < TOPLANMA_KISI_ESIGI) return { periyot: null, durum: 'ana_parcasi', belirleyici: `${t.aciklama}; 50’nin altında olduğu için esas kullanıma tabi (BYKHY Md. 15)` }
       const a = soruyla(alanSonucu(c, false), 'alan')
       return { ...a, belirleyici: [t.aciklama, a.belirleyici].filter(Boolean).join(' · ') }
     }
@@ -476,7 +476,7 @@ function sinifSonucu(s: SinifKod, c: Cevaplar, esas: boolean, p = esas ? '' : 'd
         const mod = c[`${p}yhMod`]
         if (mod === undefined) return EKSIK
         if (mod === 'kendi') return { periyot: null, durum: 'ana_parcasi', belirleyici: 'Yalnızca kendi ihtiyacı için kullanım; esas kullanıma tabi' }
-        if (mod === 'faaliyet') return { periyot: PERIYOT.yuksekTehlike, durum: 'gecerli', belirleyici: 'Bağımsız yüksek tehlikeli bölüm; sınır olmaksızın (Bina Yangın Yönetmeliği Md. 17)' }
+        if (mod === 'faaliyet') return { periyot: PERIYOT.yuksekTehlike, durum: 'gecerli', belirleyici: 'Bağımsız yüksek tehlikeli bölüm; sınır olmaksızın (BYKHY Md. 17)' }
         return { periyot: null, durum: 'inceleme', belirleyici: 'Tehlikeli maddenin bölümde nasıl bulunduğu bilinmiyor; kontrol süreniz 3 yıla inebilir', soru: `${p}yhMod` }
       }
       if (c.yhIliski === undefined) return EKSIK
@@ -594,7 +594,7 @@ export function hesapla(d: Degerlendirme): Sonuc {
     sorular: secim ? secim.sorular.map(q => ({ id: q.id, metin: q.metin, konu: q.topicGroup })) : null }
 }
 
-// ── Mevcut yapı önerileri (Bina Yangın Yönetmeliği) ───────────────────
+// ── Mevcut yapı önerileri (Bina Yangın Yönetmeliği, 1/1/2028) ───────────────────
 // Yapıdaki bütün kullanımlara bakılır (esas, aynı yapıda bağımsız, yardımcı; ayrı yapılar hariç); bir öneri bir kez çıkar.
 // k: kullanım, p: o kullanımın cevap ön eki ('' esas, 'd_', 'd2_' …). Yükseklik ve oda yapı bilgisidir, ön eksiz.
 type KosulFn = (k: KullanimSonucu, c: Cevaplar, p: string) => boolean
